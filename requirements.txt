@@ -1,0 +1,6 @@
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4
+ortools==9.15.6755
+openai==3.68.0
+python-dotenv==1.2.4

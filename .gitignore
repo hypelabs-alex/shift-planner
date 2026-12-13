@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+CLAUDE.md
+planner-claude-code-interface.md

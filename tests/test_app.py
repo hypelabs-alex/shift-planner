@@ -22,3 +22,10 @@ def test_head_requests_work():
     # Link checkers and uptime monitors often send HEAD; it must not return 405.
     assert client.head("/").status_code == 200
     assert client.head("/healthz").status_code == 200
+
+
+def test_outside_user_counter_in_head():
+    html = client.get("/").text
+    tag = '<script defer src="https://app.merryshipmas.com/u.js" data-project="shift-planner-5d4a71"></script>'
+    assert tag in html
+    assert html.index(tag) < html.index("</head>")

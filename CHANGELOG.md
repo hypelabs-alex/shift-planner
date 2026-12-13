@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3 (2026-12-13)
+- Make it yours: the plan panel shows the people, shifts and rules the planner uses. Add or edit anyone or any shift with a click; the week re-plans itself after every change.
+- The solved example appears straight away; start empty or go back to the example any time.
+- Save plan downloads your plan as a file; Open plan restores it. Nothing is stored on our side.
+- Friendlier, larger type (Nunito, served from our own server).
+
 ## v0.2.1 (2026-12-13)
 - Lighter look: warm beige page with soft light-blue accents; page parts fade in gently.
 - A "How it works" panel beside the planner on wide screens.

@@ -1,6 +1,7 @@
 """Web server: the single page plus a small API shared by all templates.
 
 GET  /                              the page
+GET  /fonts/...                      self-hosted font files (no third-party font requests)
 GET  /healthz                       health check (Render)
 GET  /api/templates                 list of templates
 GET  /api/templates/{id}/example    a ready-made example (plain-words text + problem)
@@ -21,6 +22,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 from app.templates.registry import TEMPLATES, Template
@@ -32,6 +34,8 @@ UPDATE_EVERY_S = 0.15  # at most ~7 streamed updates a second, plus any update t
 MAX_PARALLEL_SOLVES = int(os.getenv("MAX_PARALLEL_SOLVES", "2"))
 
 app = FastAPI(title="Shift planner", docs_url=None, redoc_url=None, openapi_url=None)
+# Fonts are served from our own server so visitors' browsers never contact a font service.
+app.mount("/fonts", StaticFiles(directory=STATIC_DIR / "fonts"), name="fonts")
 _solve_slots = asyncio.Semaphore(MAX_PARALLEL_SOLVES)
 
 

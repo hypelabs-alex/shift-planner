@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shift planner</title>
-  <meta name="description" content="Describe your team and shifts in plain words, get a fair weekly schedule in seconds.">
+  <meta name="description" content="Add your team and your shifts, get a fair weekly schedule instantly. Free, no sign-up.">
   <!-- Merry Shipmas outside-user counter (official snippet; goes in <head>). -->
   <script defer src="https://app.merryshipmas.com/u.js" data-project="shift-planner-5d4a71"></script>
   <style>
+    /* Nunito (SIL Open Font License, fonts/OFL.txt), served from our own server. */
+    @font-face { font-family: "Nunito"; src: url("/fonts/nunito-latin-wght-normal.woff2") format("woff2");
+                 font-weight: 200 1000; font-style: normal; font-display: swap; }
     :root {
       color-scheme: light dark;
       /* Light: warm beige page, white cards, soft light-blue accents. */
@@ -26,48 +29,83 @@
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     .fade { animation: rise .55s ease-out both; }
     .d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .42s; }
-    @media (prefers-reduced-motion: reduce) { .fade, #result, #gaps-box, blockquote { animation: none !important; } }
+    #result:not([hidden]), #gaps-box:not([hidden]), #empty:not([hidden]), dialog[open] { animation: rise .45s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .fade, #result, #gaps-box, #empty, dialog { animation: none !important; } }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
-    .page { max-width: 1200px; margin: 0 auto; padding: 48px 20px 64px; display: grid; gap: 28px;
-            grid-template-columns: minmax(0, 1fr) 290px; align-items: start; }
-    @media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); } }
-    aside { position: sticky; top: 24px; }
-    aside .card { background: var(--soft); border-color: var(--chip); }
-    aside h2 { margin-top: 0; }
-    aside ol { margin: 0 0 1rem; padding-left: 1.2rem; }
-    aside li { margin-bottom: .45rem; }
-    aside .tag { display: inline-block; font-size: .78rem; font-weight: 600; color: var(--accent); background: var(--card); border: 1px solid var(--chip); border-radius: 999px; padding: 1px 9px; margin-bottom: .6rem; }
-    #result:not([hidden]), #gaps-box:not([hidden]), blockquote:not([hidden]) { animation: rise .5s ease-out both; }
-    h1 { font-size: 1.9rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
-    h2 { font-size: 1.1rem; margin: 2rem 0 .6rem; }
+    body { margin: 0; font: 18px/1.55 "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+    .page { max-width: 1320px; margin: 0 auto; padding: 40px 28px 64px; display: grid; gap: 32px;
+            grid-template-columns: minmax(0, 1fr) 390px; align-items: start; }
+    @media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); } }
+    h1 { font-size: 2.7rem; font-weight: 800; margin: 0 0 .3rem; letter-spacing: -.015em; line-height: 1.15; }
+    h2 { font-size: 1.4rem; font-weight: 800; margin: 2rem 0 .7rem; }
+    h3 { font-size: 1.1rem; font-weight: 800; margin: 1.3rem 0 .55rem; }
     p { margin: 0 0 1rem; }
-    .lead { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
-    .muted { color: var(--muted); font-size: .92rem; }
-    button { font: inherit; border-radius: 8px; padding: .6rem 1.1rem; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    .lead { font-size: 1.35rem; color: var(--muted); margin-bottom: 1rem; }
+    .muted { color: var(--muted); font-size: 1rem; }
+    .hint { color: var(--muted); font-size: .9rem; font-weight: 600; }
+    button { font: inherit; font-weight: 700; border-radius: 12px; padding: .8rem 1.5rem; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
     button { transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
     button:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--shadow); }
-    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 800; }
+    button.small { padding: .45rem .9rem; font-size: .95rem; }
+    button.danger { color: var(--warn); }
     button:disabled { opacity: .6; cursor: default; }
     .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px; box-shadow: var(--shadow); }
     #result table { background: var(--card); }
-    blockquote { margin: 1rem 0 0; white-space: pre-line; }
-    #status { margin: 1.2rem 0 .6rem; font-weight: 600; min-height: 1.5em; }
+    #status { margin: .4rem 0 .8rem; font-size: 1.2rem; font-weight: 800; min-height: 1.5em; }
     .grid-wrap { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
-    th { font-weight: 600; background: var(--chip); white-space: nowrap; }
+    th, td { border: 1px solid var(--line); padding: 12px 14px; vertical-align: top; text-align: left; }
+    th { font-weight: 800; background: var(--chip); white-space: nowrap; }
     td.empty { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
     .name { display: block; }
-    .missing { display: inline-block; margin-top: 2px; font-size: .85rem; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 0 6px; }
-    .role { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+    .missing { display: inline-block; margin-top: 4px; font-size: .9rem; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 0 6px; }
+    .role { display: block; font-weight: 600; font-size: .85rem; color: var(--muted); }
     ul.gaps { padding-left: 1.2rem; margin: 0; }
     ul.gaps li { margin-bottom: .3rem; }
     .people td:nth-child(n+2), .people th:nth-child(n+2) { text-align: right; }
-    .errors { color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 10px 14px; }
+    .errors { color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 10px 14px; margin-bottom: .8rem; }
+    #empty { text-align: center; padding: 48px 26px; }
+    #empty .big { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
     footer { margin-top: 3rem; }
     footer li { margin-bottom: .2rem; }
+
+    /* The plan panel: everything the planner uses, editable with clicks. */
+    aside { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; }
+    @media (max-width: 900px) { aside { grid-column: auto; grid-row: auto; position: static; max-height: none; } }
+    .page > footer { grid-column: 1; margin-top: 0; }
+    aside .card { background: var(--soft); border-color: var(--chip); padding: 20px 22px; }
+    aside h2 { margin: 0 0 .2rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { text-align: left; padding: .5rem .8rem; border-radius: 12px; font-weight: 800; }
+    .chip small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; line-height: 1.35; }
+    .chip.add, button.add { border-style: dashed; color: var(--accent); background: transparent; }
+    .kind { display: block; width: 100%; text-align: left; padding: .6rem .8rem; border-radius: 12px; margin-bottom: 8px; }
+    .kind .when { font-weight: 800; }
+    .kind .what { font-weight: 600; color: var(--muted); font-size: .85rem; }
+    .dots { display: flex; gap: 3px; margin-top: 5px; }
+    .dots span { flex: 1; text-align: center; font-size: .72rem; font-weight: 700; border-radius: 6px; padding: 1px 0; background: var(--bg); color: var(--muted); }
+    .dots span.on { background: var(--chip); color: var(--accent); font-weight: 800; }
+    .rules label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; font-weight: 700; font-size: .95rem; }
+    .rules input[type=number] { width: 5.2em; }
+    .file-row { display: flex; gap: 6px; flex-wrap: wrap; margin: .8rem 0 0; }
+
+    /* Pop-up editor. */
+    dialog { border: none; border-radius: 22px; padding: 0; width: min(540px, 94vw); background: var(--card); color: var(--fg); box-shadow: 0 10px 40px rgba(40, 30, 10, .25); }
+    dialog::backdrop { background: rgba(35, 30, 20, .35); }
+    .form { padding: 24px 26px; }
+    .form h2 { margin: 0 0 1rem; }
+    .field { display: block; margin-bottom: 14px; font-weight: 700; }
+    .field > span { display: block; margin-bottom: 5px; }
+    input[type=text], input[type=number], input[type=time] { font: inherit; font-weight: 600; padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); width: 100%; }
+    input:focus-visible, button:focus-visible { outline: 3px solid var(--chip); outline-offset: 1px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { padding: .35rem .75rem; border-radius: 999px; font-size: .9rem; font-weight: 700; }
+    .pill[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .form-errors { color: var(--warn); font-weight: 700; min-height: 1.4em; margin: .2rem 0 .6rem; }
+    .form-actions { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -75,18 +113,15 @@
   <div class="page">
   <main>
     <h1 class="fade">Shift planner</h1>
-    <p class="lead fade d1">Describe your team and shifts in plain words, get a fair weekly schedule in seconds.</p>
+    <p class="lead fade d1">Your team and your shifts in, a fair week out. Change anything in your plan and the week re-plans itself.</p>
 
-    <section class="card fade d2">
-      <div class="row">
-        <button id="try" class="primary">Try the café example</button>
-        <span class="muted">Typing in your own team comes in the next version.</span>
-      </div>
-      <blockquote id="example-text" class="muted" hidden></blockquote>
-    </section>
-
-    <div id="status" aria-live="polite"></div>
     <div id="errors" class="errors" hidden></div>
+    <div id="status" class="fade d2" aria-live="polite">Planning the example week…</div>
+
+    <section id="empty" class="card" hidden>
+      <div class="big">Your week appears here</div>
+      <p class="muted">Add at least one shift and one person on the right.</p>
+    </section>
 
     <section id="result" hidden>
       <div class="grid-wrap"><table id="grid"></table></div>
@@ -106,52 +141,362 @@
       </div>
     </section>
 
-    <footer class="fade d4">
-      <h2>What's new</h2>
-      <ul id="changelog" class="muted"></ul>
-    </footer>
   </main>
 
-  <aside class="fade d3">
+  <aside class="fade d3" aria-label="Your plan">
     <section class="card">
-      <span class="tag">How it works</span>
-      <ol>
-        <li><strong>Your team:</strong> who works, their limits and the days they can't do.</li>
-        <li><strong>Your shifts:</strong> times, how many people each needs, any role required.</li>
-        <li><strong>Your schedule:</strong> everyone within their limits, hours spread fairly.</li>
-      </ol>
-      <p class="muted">If a shift can't be filled, it says why, and when the plan is the best possible, it says so.</p>
+      <h2>Your plan</h2>
+      <div class="hint" id="plan-name">The café example. Make it yours.</div>
+
+      <h3>People</h3>
+      <div id="people-list" class="chips"></div>
+
+      <h3>Shifts</h3>
+      <div id="kinds-list"></div>
+
+      <h3>Rules</h3>
+      <div class="rules">
+        <label>Rest between shifts (hours) <input type="number" id="rule-rest" min="0" max="48" step="0.5"></label>
+        <label>Most shifts per person per day <input type="number" id="rule-perday" min="1" max="5" step="1"></label>
+        <label>Spread hours fairly <input type="checkbox" id="rule-balance"></label>
+      </div>
+
+      <div class="file-row">
+        <button class="small" id="save-plan" title="Download this plan as a file. Open it later to carry on.">Save plan</button>
+        <button class="small" id="open-plan" title="Open a plan file you saved earlier.">Open plan</button>
+        <button class="small" id="new-plan">Start empty</button>
+        <button class="small" id="load-example">Café example</button>
+        <input type="file" id="plan-file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" style="margin:.6rem 0 0">Nothing is stored on our side. Your plan stays in this tab until you save it.</p>
     </section>
   </aside>
+
+  <footer class="fade d4">
+    <h2>What's new</h2>
+    <ul id="changelog" class="muted"></ul>
+  </footer>
   </div>
+
+  <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
 
   <script>
   "use strict";
   const TEMPLATE = "shifts";
+  const ALL_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const $ = (id) => document.getElementById(id);
-  let current = { problem: null, final: null };
 
-  // Build DOM nodes without innerHTML, so names and text can never become markup.
+  // The plan as the page edits it. Shifts are grouped into "kinds": one kind = same times, role and headcount,
+  // repeated on chosen days. toProblem() turns it into what the solver expects.
+  let plan = null;
+  let nextKind = 1;
+  let current = { problem: null, final: null };
+  let run = 0, controller = null, timer = null;
+
+  // Build DOM nodes from parts (never from HTML strings), so names and text can never become markup.
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
-      if (k === "class") node.className = v; else node.setAttribute(k, v);
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") node.className = v;
+      else if (k === "value" || k === "checked") node[k] = v;
+      else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+      else node.setAttribute(k, v === true ? "" : v);
     }
-    for (const child of children) {
-      if (child === null || child === undefined) continue;
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
       node.append(child instanceof Node ? child : document.createTextNode(String(child)));
     }
     return node;
   }
+  const uniq = (xs) => [...new Set(xs)];
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
+  // ---------- plan <-> solver problem ----------
+  function newKind(fields) { return { id: `k${nextKind++}`, start: "09:00", end: "17:00", role: "", needed: 1, days: [], ...fields }; }
+
+  function importProblem(p) {
+    const kinds = [], byKey = new Map(), kindOf = {};
+    for (const s of p.shifts || []) {
+      const key = `${s.start}|${s.end}|${s.role || ""}|${s.needed}`;
+      if (!byKey.has(key)) { const k = newKind({ start: s.start, end: s.end, role: s.role || "", needed: s.needed }); byKey.set(key, k); kinds.push(k); }
+      const k = byKey.get(key);
+      if (!k.days.includes(s.day)) k.days.push(s.day);
+      kindOf[s.id] = k.id;
+    }
+    const toKinds = (ids) => uniq((ids || []).map((id) => kindOf[id]).filter(Boolean));
+    const people = (p.people || []).map((x) => ({
+      name: x.name, max: x.max_shifts_per_week ?? 5, min: x.min_shifts_per_week ?? 0,
+      daysOff: [...(x.unavailable_days || [])], cant: toKinds(x.unavailable_shifts), likes: toKinds(x.preferred_shifts),
+      roles: [...(x.roles || [])],
+    }));
+    const r = p.rules || {};
+    return { days: [...(p.days || ALL_DAYS)], kinds, people,
+             rules: { max_shifts_per_day: r.max_shifts_per_day ?? 1, min_rest_hours: r.min_rest_hours ?? 10, balance_hours: r.balance_hours ?? true } };
+  }
+
+  function toProblem(pl) {
+    const shifts = [], idsOf = {};
+    const kinds = [...pl.kinds].sort((a, b) => a.start.localeCompare(b.start));
+    for (const k of kinds) {
+      idsOf[k.id] = [];
+      for (const day of pl.days) {
+        if (!k.days.includes(day)) continue;
+        const id = `${day.toLowerCase()}-${k.start.replace(":", "")}-${k.end.replace(":", "")}-${k.id}`;
+        shifts.push({ id, day, start: k.start, end: k.end, needed: k.needed, role: k.role || null });
+        idsOf[k.id].push(id);
+      }
+    }
+    const ids = (kindIds) => kindIds.flatMap((kid) => idsOf[kid] || []);
+    const people = pl.people.map((p) => ({
+      name: p.name, max_shifts_per_week: p.max, min_shifts_per_week: p.min,
+      unavailable_days: p.daysOff.filter((d) => pl.days.includes(d)), unavailable_shifts: ids(p.cant),
+      preferred_shifts: ids(p.likes), roles: p.roles,
+    }));
+    return { days: pl.days, shifts, people, rules: { ...pl.rules } };
+  }
+
+  const kindLabel = (k) => `${k.start}–${k.end}`;
+  const rolesInUse = () => uniq(plan.kinds.map((k) => k.role).filter(Boolean)).sort();
+
+  // ---------- the plan panel ----------
+  function renderPlan() {
+    $("people-list").replaceChildren(
+      ...plan.people.map((p, i) => {
+        const bits = [`up to ${p.max} a week`];
+        if (p.daysOff.length) bits.push(`off ${p.daysOff.join(", ")}`);
+        if (p.roles.length) bits.push(p.roles.join(", "));
+        return el("button", { class: "chip", type: "button", onclick: () => personDialog(i), "aria-label": `Edit ${p.name}` },
+          p.name, el("small", {}, bits.join(" · ")));
+      }),
+      el("button", { class: "chip add", type: "button", onclick: () => personDialog(null) }, "+ Add person"));
+
+    $("kinds-list").replaceChildren(
+      ...[...plan.kinds].sort((a, b) => a.start.localeCompare(b.start)).map((k) =>
+        el("button", { class: "kind", type: "button", onclick: () => kindDialog(k.id), "aria-label": `Edit shift ${kindLabel(k)}` },
+          el("div", { class: "when" }, kindLabel(k)),
+          el("div", { class: "what" }, plural(k.needed, "person", "people") + (k.role ? ` · needs ${k.role}` : "")),
+          el("div", { class: "dots", "aria-hidden": "true" }, ALL_DAYS.map((d) => el("span", { class: k.days.includes(d) ? "on" : "" }, d.slice(0, 2)))))),
+      el("button", { class: "add small", type: "button", onclick: () => kindDialog(null) }, "+ Add shift"));
+
+    $("rule-rest").value = plan.rules.min_rest_hours;
+    $("rule-perday").value = plan.rules.max_shifts_per_day;
+    $("rule-balance").checked = plan.rules.balance_hours;
+  }
+
+  function changed(label) {
+    if (label) $("plan-name").textContent = label;
+    renderPlan();
+    scheduleSolve();
+  }
+
+  function pills(options, selected, labelOf = (x) => x) {
+    const box = el("div", { class: "pills", role: "group" });
+    for (const opt of options) {
+      const b = el("button", { type: "button", class: "pill", "aria-pressed": selected.includes(opt) ? "true" : "false" }, labelOf(opt));
+      b.dataset.value = opt;
+      b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"));
+      box.append(b);
+    }
+    box.values = () => [...box.children].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.value);
+    return box;
+  }
+
+  function openDialog(title, body, onSave, onDelete) {
+    const dlg = $("dlg");
+    const errors = el("div", { class: "form-errors", "aria-live": "polite" });
+    const save = el("button", { class: "primary", type: "button" }, "Save");
+    const cancel = el("button", { type: "button", onclick: () => dlg.close() }, "Cancel");
+    const del = onDelete ? el("button", { class: "danger", type: "button", onclick: () => { onDelete(); dlg.close(); } }, "Remove") : null;
+    save.addEventListener("click", () => {
+      const problems = onSave();
+      if (problems && problems.length) { errors.textContent = problems.join(" "); return; }
+      dlg.close();
+    });
+    dlg.replaceChildren(el("div", { class: "form" },
+      el("h2", { id: "dlg-title" }, title), body, errors,
+      el("div", { class: "form-actions" }, del || el("span"), el("div", { class: "row" }, cancel, save))));
+    dlg.showModal();
+    const first = dlg.querySelector("input");
+    if (first) first.focus();
+  }
+
+  const field = (label, input, hint) => el("label", { class: "field" }, el("span", {}, label), input, hint ? el("div", { class: "hint" }, hint) : null);
+  const groupField = (label, control, hint) => el("div", { class: "field" }, el("span", {}, label), control, hint ? el("div", { class: "hint" }, hint) : null);
+  const num = (v, min, max) => el("input", { type: "number", min, max, step: 1, value: v });
+
+  function personDialog(index) {
+    const p = index === null ? { name: "", max: 5, min: 0, daysOff: [], cant: [], likes: [], roles: [] } : plan.people[index];
+    const name = el("input", { type: "text", maxlength: 60, value: p.name, placeholder: "e.g. Sam", autocomplete: "off" });
+    const max = num(p.max, 0, 21), min = num(p.min, 0, 21);
+    const daysOff = pills(plan.days, p.daysOff);
+    const kinds = [...plan.kinds].sort((a, b) => a.start.localeCompare(b.start));
+    const kindLbl = (id) => kindLabel(plan.kinds.find((k) => k.id === id));
+    const cant = pills(kinds.map((k) => k.id), p.cant, kindLbl);
+    const likes = pills(kinds.map((k) => k.id), p.likes, kindLbl);
+    const roleOpts = uniq([...rolesInUse(), ...p.roles]);
+    const roles = pills(roleOpts, p.roles);
+    const body = el("div", {},
+      field("Name", name),
+      el("div", { class: "two" }, field("Most shifts a week", max), field("Fewest shifts a week", min)),
+      groupField("Days off", daysOff, "Tap the days this person never works."),
+      kinds.length ? groupField("Can't work these shifts", cant) : null,
+      kinds.length ? groupField("Likes these shifts", likes, "The planner gives these when it can.") : null,
+      roleOpts.length ? groupField("Can do", roles, "Some shifts need someone who can do this.") : null);
+    openDialog(index === null ? "Add a person" : `Edit ${p.name}`, body, () => {
+      const errs = [], n = name.value.trim(), mx = Number(max.value), mn = Number(min.value);
+      if (!n) errs.push("Please give a name.");
+      if (plan.people.some((q, i) => i !== index && q.name.toLowerCase() === n.toLowerCase())) errs.push("Someone already has that name.");
+      if (!Number.isInteger(mx) || mx < 0 || mx > 21) errs.push("Most shifts a week must be 0 to 21.");
+      if (!Number.isInteger(mn) || mn < 0 || mn > mx) errs.push("Fewest shifts can't be more than most shifts.");
+      if (errs.length) return errs;
+      const updated = { name: n, max: mx, min: mn, daysOff: daysOff.values(), cant: cant.values(), likes: likes.values(), roles: roles.values() };
+      if (index === null) plan.people.push(updated); else plan.people[index] = updated;
+      changed();
+    }, index === null ? null : () => { plan.people.splice(index, 1); changed(); });
+  }
+
+  function kindDialog(kindId) {
+    const k = kindId === null ? newKind({ days: [...plan.days] }) : plan.kinds.find((x) => x.id === kindId);
+    const start = el("input", { type: "time", value: k.start }), end = el("input", { type: "time", value: k.end });
+    const needed = num(k.needed, 1, 50);
+    const role = el("input", { type: "text", maxlength: 40, value: k.role, placeholder: "optional, e.g. keyholder", list: "role-options", autocomplete: "off" });
+    const roleList = el("datalist", { id: "role-options" }, rolesInUse().map((r) => el("option", { value: r })));
+    const days = pills(plan.days, k.days);
+    const preset = (list) => { for (const b of days.children) b.setAttribute("aria-pressed", list.includes(b.dataset.value) ? "true" : "false"); };
+    const presets = el("div", { class: "row", style: "margin-top:6px" },
+      el("button", { type: "button", class: "small", onclick: () => preset(plan.days) }, "Every day"),
+      el("button", { type: "button", class: "small", onclick: () => preset(plan.days.filter((d) => !["Sat", "Sun"].includes(d))) }, "Weekdays"),
+      el("button", { type: "button", class: "small", onclick: () => preset(plan.days.filter((d) => ["Sat", "Sun"].includes(d))) }, "Weekends"));
+    const body = el("div", {},
+      el("div", { class: "two" }, field("Starts", start), field("Ends", end, "Earlier than the start means it ends the next day.")),
+      field("People needed", needed),
+      field("Needs someone who can", role), roleList,
+      groupField("On these days", el("div", {}, days, presets)));
+    openDialog(kindId === null ? "Add a shift" : `Edit shift ${kindLabel(k)}`, body, () => {
+      const errs = [], s = start.value, e = end.value, n = Number(needed.value), d = days.values();
+      if (!/^\d\d:\d\d$/.test(s) || !/^\d\d:\d\d$/.test(e)) errs.push("Please set a start and an end time.");
+      else if (s === e) errs.push("A shift can't start and end at the same time.");
+      if (!Number.isInteger(n) || n < 1 || n > 50) errs.push("People needed must be 1 to 50.");
+      if (!d.length) errs.push("Pick at least one day.");
+      if (errs.length) return errs;
+      Object.assign(k, { start: s, end: e, needed: n, role: role.value.trim(), days: d });
+      if (kindId === null) plan.kinds.push(k);
+      changed();
+    }, kindId === null ? null : () => {
+      plan.kinds = plan.kinds.filter((x) => x.id !== kindId);
+      for (const p of plan.people) { p.cant = p.cant.filter((x) => x !== kindId); p.likes = p.likes.filter((x) => x !== kindId); }
+      changed();
+    });
+  }
+
+  for (const [id, key, parse] of [["rule-rest", "min_rest_hours", Number], ["rule-perday", "max_shifts_per_day", Number]]) {
+    $(id).addEventListener("change", () => {
+      const v = parse($(id).value), lo = Number($(id).min), hi = Number($(id).max);
+      if (Number.isFinite(v) && v >= lo && v <= hi) { plan.rules[key] = v; changed(); } else renderPlan();
+    });
+  }
+  $("rule-balance").addEventListener("change", () => { plan.rules.balance_hours = $("rule-balance").checked; changed(); });
+
+  // ---------- plan files ----------
+  $("save-plan").addEventListener("click", () => {
+    const data = { app: "shift-planner", file_version: 1, template: TEMPLATE, saved_at: new Date().toISOString(), problem: toProblem(plan) };
+    download("my-plan.json", JSON.stringify(data, null, 2), "application/json");
+  });
+  $("open-plan").addEventListener("click", () => $("plan-file").click());
+  $("plan-file").addEventListener("change", async () => {
+    const file = $("plan-file").files[0];
+    $("plan-file").value = "";
+    if (!file) return;
+    try {
+      if (file.size > 1_000_000) throw new Error("too big");
+      const data = JSON.parse(await file.text());
+      const problem = data && data.problem;
+      if (!problem || !Array.isArray(problem.shifts) || !Array.isArray(problem.people)) throw new Error("not a plan");
+      plan = importProblem(problem);
+      changed(`Opened ${file.name}.`);
+    } catch {
+      showErrors(["That file isn't a plan saved from this page."]);
+    }
+  });
+  $("new-plan").addEventListener("click", () => {
+    plan = { days: [...ALL_DAYS], kinds: [], people: [], rules: { max_shifts_per_day: 1, min_rest_hours: 10, balance_hours: true } };
+    changed("A fresh plan. Add your shifts and your people.");
+  });
+  $("load-example").addEventListener("click", loadExample);
+
+  function download(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = el("a", { href: url, download: name });
+    document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  // ---------- solving (streams each better schedule) ----------
   function showErrors(list) {
     const box = $("errors");
     box.replaceChildren(...list.map((m) => el("div", {}, m)));
     box.hidden = list.length === 0;
   }
 
+  function scheduleSolve() { clearTimeout(timer); timer = setTimeout(solveNow, 300); }
+
+  async function solveNow(attempt = 0) {
+    const mine = ++run;
+    if (controller) controller.abort();
+    showErrors([]);
+    $("copy").disabled = $("csv").disabled = true;
+    if (!plan.kinds.length || !plan.people.length) {
+      $("result").hidden = true; $("empty").hidden = false; $("status").textContent = "";
+      return;
+    }
+    $("empty").hidden = true;
+    const problem = toProblem(plan);
+    current = { problem, final: null };
+    $("status").textContent = "Planning…";
+    controller = new AbortController();
+    let res;
+    try {
+      res = await fetch(`/api/solve/${TEMPLATE}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(problem), signal: controller.signal,
+      });
+    } catch (e) {
+      if (e.name !== "AbortError" && mine === run) { $("status").textContent = ""; showErrors(["Could not reach the planner. Please check your connection and try again."]); }
+      return;
+    }
+    if (mine !== run) return;
+    if (res.status === 503 && attempt < 4) { setTimeout(() => { if (mine === run) solveNow(attempt + 1); }, 400); return; }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({ errors: ["Something went wrong. Please try again."] }));
+      $("status").textContent = "";
+      showErrors(data.errors || ["Something went wrong. Please try again."]);
+      return;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done || mine !== run) break;
+        buffer += decoder.decode(value, { stream: true });
+        let cut;
+        while ((cut = buffer.indexOf("\n\n")) >= 0) {
+          const chunk = buffer.slice(0, cut);
+          buffer = buffer.slice(cut + 2);
+          const kind = (chunk.match(/^event: (.*)$/m) || [])[1];
+          const data = JSON.parse((chunk.match(/^data: (.*)$/m) || [])[1] || "{}");
+          if (kind === "solution") render(data, false);
+          if (kind === "done") { current.final = data; render(data, true); $("copy").disabled = $("csv").disabled = false; }
+          if (kind === "error") { $("status").textContent = ""; showErrors(data.errors); }
+        }
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") throw e;
+    }
+  }
+
+  // ---------- results ----------
   function shiftRows(problem) {
-    // One row per kind of shift (same times and role), columns = days.
     const rows = new Map();
     for (const s of problem.shifts) {
       const key = `${s.start}|${s.end}|${s.role || ""}`;
@@ -179,7 +524,7 @@
   }
 
   function renderPeople(result) {
-    const head = el("tr", {}, el("th", {}, "Name"), el("th", {}, "Shifts"), el("th", {}, "Hours"), el("th", {}, "Preferred shifts given"));
+    const head = el("tr", {}, el("th", {}, "Name"), el("th", {}, "Shifts"), el("th", {}, "Hours"), el("th", {}, "Liked shifts given"));
     const rows = result.people.map((p) => el("tr", {}, el("td", {}, p.name), el("td", {}, p.shifts), el("td", {}, p.hours), el("td", {}, p.preferred_met)));
     $("people").replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows));
   }
@@ -192,12 +537,12 @@
 
   function renderStatus(result, done) {
     const s = result.summary;
-    const filled = `${s.slots_filled} of ${s.slots_needed} slots filled`;
+    const filled = `${s.slots_filled} of ${s.slots_needed} places filled`;
     const secs = (result.elapsed_ms / 1000).toFixed(2);
     let text;
     if (!done) text = `Improving… ${filled}`;
-    else if (result.status === "optimal") text = `Best possible schedule · ${filled} · found in ${secs} s`;
-    else text = `Best schedule found in ${secs} s · ${filled}`;
+    else if (result.status === "optimal") text = `Best possible week · ${filled} · ${secs} s`;
+    else text = `Best week found in ${secs} s · ${filled}`;
     $("status").textContent = text;
   }
 
@@ -208,56 +553,6 @@
     renderPeople(result);
     renderGaps(result);
   }
-
-  async function solve(problem) {
-    current = { problem, final: null };
-    showErrors([]);
-    $("copy").disabled = $("csv").disabled = true;
-    $("status").textContent = "Working…";
-    const res = await fetch(`/api/solve/${TEMPLATE}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(problem),
-    });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({ errors: ["Something went wrong. Please try again."] }));
-      $("status").textContent = "";
-      showErrors(data.errors || ["Something went wrong. Please try again."]);
-      return;
-    }
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let cut;
-      while ((cut = buffer.indexOf("\n\n")) >= 0) {
-        const chunk = buffer.slice(0, cut);
-        buffer = buffer.slice(cut + 2);
-        const kind = (chunk.match(/^event: (.*)$/m) || [])[1];
-        const data = JSON.parse((chunk.match(/^data: (.*)$/m) || [])[1] || "{}");
-        if (kind === "solution") render(data, false);
-        if (kind === "done") { current.final = data; render(data, true); $("copy").disabled = $("csv").disabled = false; }
-        if (kind === "error") { $("status").textContent = ""; showErrors(data.errors); }
-      }
-    }
-  }
-
-  $("try").addEventListener("click", async () => {
-    const button = $("try");
-    button.disabled = true;
-    try {
-      const example = await (await fetch(`/api/templates/${TEMPLATE}/example`)).json();
-      const quote = $("example-text");
-      quote.textContent = example.text;
-      quote.hidden = false;
-      await solve(example.problem);
-    } catch (e) {
-      showErrors(["Could not reach the planner. Please check your connection and try again."]);
-    } finally {
-      button.disabled = false;
-    }
-  });
 
   $("copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(current.final.text); $("copied").textContent = "Copied."; }
@@ -271,10 +566,21 @@
       const names = current.final.assignments[s.id] || [];
       lines.push([s.day, s.start, s.end, s.role || "", s.needed, names.join("; "), Math.max(0, s.needed - names.length)].map(q).join(","));
     }
-    const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv" }));
-    const a = el("a", { href: url, download: "schedule.csv" });
-    document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    download("schedule.csv", lines.join("\r\n"), "text/csv");
   });
+
+  // ---------- start: show a solved example straight away ----------
+  async function loadExample() {
+    try {
+      const example = await (await fetch(`/api/templates/${TEMPLATE}/example`)).json();
+      plan = importProblem(example.problem);
+      changed("The café example. Make it yours.");
+    } catch {
+      $("status").textContent = "";
+      showErrors(["Could not reach the planner. Please check your connection and try again."]);
+    }
+  }
+  loadExample();
 
   fetch("/api/changelog").then((r) => r.json()).then((entries) => {
     $("changelog").replaceChildren(...entries.slice(0, 5).map((e) =>

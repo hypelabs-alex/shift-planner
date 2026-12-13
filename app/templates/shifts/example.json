@@ -1,0 +1,253 @@
+{
+  "text": "We're a small cafe open every day. The morning shift is 8am to 2pm and the evening shift is 2pm to 10pm; each needs 2 people. On Friday and Saturday we also need 1 person for a late shift, 10pm to 2am, and that person must have keys (only Asha and Eli do). Nobody works more than one shift a day, and everyone needs at least 10 hours off between shifts.\nAsha: up to 5 shifts, not on Mondays.\nBen: up to 4 shifts, prefers mornings.\nChen: up to 5 shifts, no late shifts.\nDana: up to 3 shifts, weekends only.\nEli: up to 5 shifts, not on Sundays.\nFarah: up to 4 shifts, prefers evenings.\nGus: up to 2 shifts, Friday and Saturday only.",
+  "problem": {
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "shifts": [
+      {
+        "id": "mon_morning",
+        "day": "Mon",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "mon_evening",
+        "day": "Mon",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "tue_morning",
+        "day": "Tue",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "tue_evening",
+        "day": "Tue",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "wed_morning",
+        "day": "Wed",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "wed_evening",
+        "day": "Wed",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "thu_morning",
+        "day": "Thu",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "thu_evening",
+        "day": "Thu",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "fri_morning",
+        "day": "Fri",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "fri_evening",
+        "day": "Fri",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "fri_late",
+        "day": "Fri",
+        "start": "22:00",
+        "end": "02:00",
+        "needed": 1,
+        "role": "keyholder"
+      },
+      {
+        "id": "sat_morning",
+        "day": "Sat",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "sat_evening",
+        "day": "Sat",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "sat_late",
+        "day": "Sat",
+        "start": "22:00",
+        "end": "02:00",
+        "needed": 1,
+        "role": "keyholder"
+      },
+      {
+        "id": "sun_morning",
+        "day": "Sun",
+        "start": "08:00",
+        "end": "14:00",
+        "needed": 2,
+        "role": null
+      },
+      {
+        "id": "sun_evening",
+        "day": "Sun",
+        "start": "14:00",
+        "end": "22:00",
+        "needed": 2,
+        "role": null
+      }
+    ],
+    "people": [
+      {
+        "name": "Asha",
+        "max_shifts_per_week": 5,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [
+          "Mon"
+        ],
+        "unavailable_shifts": [],
+        "preferred_shifts": [],
+        "roles": [
+          "keyholder"
+        ]
+      },
+      {
+        "name": "Ben",
+        "max_shifts_per_week": 4,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [],
+        "unavailable_shifts": [],
+        "preferred_shifts": [
+          "mon_morning",
+          "tue_morning",
+          "wed_morning",
+          "thu_morning",
+          "fri_morning",
+          "sat_morning",
+          "sun_morning"
+        ],
+        "roles": []
+      },
+      {
+        "name": "Chen",
+        "max_shifts_per_week": 5,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [],
+        "unavailable_shifts": [
+          "fri_late",
+          "sat_late"
+        ],
+        "preferred_shifts": [],
+        "roles": []
+      },
+      {
+        "name": "Dana",
+        "max_shifts_per_week": 3,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri"
+        ],
+        "unavailable_shifts": [],
+        "preferred_shifts": [],
+        "roles": []
+      },
+      {
+        "name": "Eli",
+        "max_shifts_per_week": 5,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [
+          "Sun"
+        ],
+        "unavailable_shifts": [],
+        "preferred_shifts": [],
+        "roles": [
+          "keyholder"
+        ]
+      },
+      {
+        "name": "Farah",
+        "max_shifts_per_week": 4,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [],
+        "unavailable_shifts": [],
+        "preferred_shifts": [
+          "mon_evening",
+          "tue_evening",
+          "wed_evening",
+          "thu_evening",
+          "fri_evening",
+          "sat_evening",
+          "sun_evening"
+        ],
+        "roles": []
+      },
+      {
+        "name": "Gus",
+        "max_shifts_per_week": 2,
+        "min_shifts_per_week": 0,
+        "unavailable_days": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Sun"
+        ],
+        "unavailable_shifts": [],
+        "preferred_shifts": [],
+        "roles": []
+      }
+    ],
+    "rules": {
+      "max_shifts_per_day": 1,
+      "min_rest_hours": 10,
+      "balance_hours": true
+    }
+  }
+}

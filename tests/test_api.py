@@ -50,5 +50,5 @@ def test_invalid_problem_gives_readable_errors():
 
 def test_changelog_lists_versions_newest_first():
     entries = client.get("/api/changelog").json()
-    assert entries[0]["version"] == "v0.2"
+    assert entries[0]["version"] == "v0.2.1"
     assert all(e["items"] for e in entries)

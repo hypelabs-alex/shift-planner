@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.1 (2026-12-13)
+- Lighter look: warm beige page with soft light-blue accents; page parts fade in gently.
+- A "How it works" panel beside the planner on wide screens.
+
 ## v0.2 (2026-12-13)
 - Try the café example: the page shows a full weekly schedule, improving live as the planner works.
 - Unfilled shifts are listed with the reason (for example, everyone available has hit their limits).

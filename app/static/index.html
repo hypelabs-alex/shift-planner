@@ -10,28 +10,48 @@
   <style>
     :root {
       color-scheme: light dark;
-      --fg: #1b1b1b; --muted: #5d5d5d; --bg: #fafaf8; --card: #ffffff; --line: #e3e3de;
-      --accent: #2f5d50; --accent-fg: #ffffff; --warn: #9a3412; --warn-bg: #fff1e8; --chip: #eef3f1;
+      /* Light: warm beige page, white cards, soft light-blue accents. */
+      --fg: #1f2a37; --muted: #5b6573; --bg: #f6f1e7; --card: #fffdf8; --line: #e7dfcf;
+      --accent: #2f6fb0; --accent-fg: #ffffff; --warn: #9a3412; --warn-bg: #fdeee4; --chip: #e7f0fa;
+      --soft: #eef5fc; --shadow: 0 1px 2px rgba(60, 50, 30, .06), 0 4px 14px rgba(60, 50, 30, .06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --fg: #ececea; --muted: #a3a3a0; --bg: #151615; --card: #1d1f1e; --line: #343735;
-        --accent: #8cc7b5; --accent-fg: #0f1a16; --warn: #fdba8c; --warn-bg: #3a2418; --chip: #26302c;
+        --fg: #ebe7df; --muted: #a9a49a; --bg: #17191c; --card: #1f2226; --line: #33373d;
+        --accent: #8ab8e6; --accent-fg: #0e1a26; --warn: #fdba8c; --warn-bg: #3a2418; --chip: #24303d;
+        --soft: #1d2833; --shadow: none;
       }
     }
+    /* Gentle fade-in: page parts appear one after another; results fade in when they first show. */
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .fade { animation: rise .55s ease-out both; }
+    .d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .3s; } .d4 { animation-delay: .42s; }
+    @media (prefers-reduced-motion: reduce) { .fade, #result, #gaps-box, blockquote { animation: none !important; } }
     * { box-sizing: border-box; }
     body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
-    main { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+    .page { max-width: 1200px; margin: 0 auto; padding: 48px 20px 64px; display: grid; gap: 28px;
+            grid-template-columns: minmax(0, 1fr) 290px; align-items: start; }
+    @media (max-width: 860px) { .page { grid-template-columns: minmax(0, 1fr); } }
+    aside { position: sticky; top: 24px; }
+    aside .card { background: var(--soft); border-color: var(--chip); }
+    aside h2 { margin-top: 0; }
+    aside ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+    aside li { margin-bottom: .45rem; }
+    aside .tag { display: inline-block; font-size: .78rem; font-weight: 600; color: var(--accent); background: var(--card); border: 1px solid var(--chip); border-radius: 999px; padding: 1px 9px; margin-bottom: .6rem; }
+    #result:not([hidden]), #gaps-box:not([hidden]), blockquote:not([hidden]) { animation: rise .5s ease-out both; }
     h1 { font-size: 1.9rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
     h2 { font-size: 1.1rem; margin: 2rem 0 .6rem; }
     p { margin: 0 0 1rem; }
     .lead { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
     .muted { color: var(--muted); font-size: .92rem; }
     button { font: inherit; border-radius: 8px; padding: .6rem 1.1rem; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    button { transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+    button:not(:disabled):hover { transform: translateY(-1px); box-shadow: var(--shadow); }
     button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
     button:disabled { opacity: .6; cursor: default; }
     .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+    #result table { background: var(--card); }
     blockquote { margin: 1rem 0 0; white-space: pre-line; }
     #status { margin: 1.2rem 0 .6rem; font-weight: 600; min-height: 1.5em; }
     .grid-wrap { overflow-x: auto; }
@@ -52,11 +72,12 @@
   </style>
 </head>
 <body>
+  <div class="page">
   <main>
-    <h1>Shift planner</h1>
-    <p class="lead">Describe your team and shifts in plain words, get a fair weekly schedule in seconds.</p>
+    <h1 class="fade">Shift planner</h1>
+    <p class="lead fade d1">Describe your team and shifts in plain words, get a fair weekly schedule in seconds.</p>
 
-    <section class="card">
+    <section class="card fade d2">
       <div class="row">
         <button id="try" class="primary">Try the café example</button>
         <span class="muted">Typing in your own team comes in the next version.</span>
@@ -85,11 +106,24 @@
       </div>
     </section>
 
-    <footer>
+    <footer class="fade d4">
       <h2>What's new</h2>
       <ul id="changelog" class="muted"></ul>
     </footer>
   </main>
+
+  <aside class="fade d3">
+    <section class="card">
+      <span class="tag">How it works</span>
+      <ol>
+        <li><strong>Your team:</strong> who works, their limits and the days they can't do.</li>
+        <li><strong>Your shifts:</strong> times, how many people each needs, any role required.</li>
+        <li><strong>Your schedule:</strong> everyone within their limits, hours spread fairly.</li>
+      </ol>
+      <p class="muted">If a shift can't be filled, it says why, and when the plan is the best possible, it says so.</p>
+    </section>
+  </aside>
+  </div>
 
   <script>
   "use strict";

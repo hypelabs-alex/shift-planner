@@ -8,20 +8,244 @@
   <!-- Merry Shipmas outside-user counter (official snippet; goes in <head>). -->
   <script defer src="https://app.merryshipmas.com/u.js" data-project="shift-planner-5d4a71"></script>
   <style>
-    :root { color-scheme: light dark; --fg: #1a1a1a; --muted: #5c5c5c; --bg: #fafafa; }
-    @media (prefers-color-scheme: dark) { :root { --fg: #ececec; --muted: #a0a0a0; --bg: #161616; } }
-    body { margin: 0; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
-    main { max-width: 640px; margin: 0 auto; padding: 15vh 20px 40px; }
-    h1 { font-size: 1.8rem; margin: 0 0 .5rem; }
+    :root {
+      color-scheme: light dark;
+      --fg: #1b1b1b; --muted: #5d5d5d; --bg: #fafaf8; --card: #ffffff; --line: #e3e3de;
+      --accent: #2f5d50; --accent-fg: #ffffff; --warn: #9a3412; --warn-bg: #fff1e8; --chip: #eef3f1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fg: #ececea; --muted: #a3a3a0; --bg: #151615; --card: #1d1f1e; --line: #343735;
+        --accent: #8cc7b5; --accent-fg: #0f1a16; --warn: #fdba8c; --warn-bg: #3a2418; --chip: #26302c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+    main { max-width: 980px; margin: 0 auto; padding: 48px 20px 64px; }
+    h1 { font-size: 1.9rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+    h2 { font-size: 1.1rem; margin: 2rem 0 .6rem; }
     p { margin: 0 0 1rem; }
-    .muted { color: var(--muted); font-size: .95rem; }
+    .lead { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    button { font: inherit; border-radius: 8px; padding: .6rem 1.1rem; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+    button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+    button:disabled { opacity: .6; cursor: default; }
+    .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    blockquote { margin: 1rem 0 0; white-space: pre-line; }
+    #status { margin: 1.2rem 0 .6rem; font-weight: 600; min-height: 1.5em; }
+    .grid-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; vertical-align: top; text-align: left; }
+    th { font-weight: 600; background: var(--chip); white-space: nowrap; }
+    td.empty { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
+    .name { display: block; }
+    .missing { display: inline-block; margin-top: 2px; font-size: .85rem; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 0 6px; }
+    .role { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+    ul.gaps { padding-left: 1.2rem; margin: 0; }
+    ul.gaps li { margin-bottom: .3rem; }
+    .people td:nth-child(n+2), .people th:nth-child(n+2) { text-align: right; }
+    .errors { color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 10px 14px; }
+    footer { margin-top: 3rem; }
+    footer li { margin-bottom: .2rem; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <main>
     <h1>Shift planner</h1>
-    <p>Describe your team and shifts in plain words, get a fair weekly schedule in seconds.</p>
-    <p class="muted">This tool is being built this week. The first working version will appear on this page.</p>
+    <p class="lead">Describe your team and shifts in plain words, get a fair weekly schedule in seconds.</p>
+
+    <section class="card">
+      <div class="row">
+        <button id="try" class="primary">Try the café example</button>
+        <span class="muted">Typing in your own team comes in the next version.</span>
+      </div>
+      <blockquote id="example-text" class="muted" hidden></blockquote>
+    </section>
+
+    <div id="status" aria-live="polite"></div>
+    <div id="errors" class="errors" hidden></div>
+
+    <section id="result" hidden>
+      <div class="grid-wrap"><table id="grid"></table></div>
+
+      <div id="gaps-box" hidden>
+        <h2>Unfilled shifts</h2>
+        <ul id="gaps" class="gaps"></ul>
+      </div>
+
+      <h2>Per person</h2>
+      <div class="grid-wrap"><table id="people" class="people"></table></div>
+
+      <div class="row" style="margin-top:1.2rem">
+        <button id="copy" disabled>Copy as text</button>
+        <button id="csv" disabled>Download CSV</button>
+        <span id="copied" class="muted" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <footer>
+      <h2>What's new</h2>
+      <ul id="changelog" class="muted"></ul>
+    </footer>
   </main>
+
+  <script>
+  "use strict";
+  const TEMPLATE = "shifts";
+  const $ = (id) => document.getElementById(id);
+  let current = { problem: null, final: null };
+
+  // Build DOM nodes without innerHTML, so names and text can never become markup.
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v; else node.setAttribute(k, v);
+    }
+    for (const child of children) {
+      if (child === null || child === undefined) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function showErrors(list) {
+    const box = $("errors");
+    box.replaceChildren(...list.map((m) => el("div", {}, m)));
+    box.hidden = list.length === 0;
+  }
+
+  function shiftRows(problem) {
+    // One row per kind of shift (same times and role), columns = days.
+    const rows = new Map();
+    for (const s of problem.shifts) {
+      const key = `${s.start}|${s.end}|${s.role || ""}`;
+      if (!rows.has(key)) rows.set(key, { start: s.start, end: s.end, role: s.role, byDay: {} });
+      rows.get(key).byDay[s.day] = s;
+    }
+    return [...rows.values()].sort((a, b) => a.start.localeCompare(b.start));
+  }
+
+  function renderGrid(problem, result) {
+    const head = el("tr", {}, el("th", {}, "Shift"), ...problem.days.map((d) => el("th", {}, d)));
+    const body = shiftRows(problem).map((row) => {
+      const label = el("th", {}, `${row.start}–${row.end}`, row.role ? el("span", { class: "role" }, `needs ${row.role}`) : null);
+      const cells = problem.days.map((day) => {
+        const shift = row.byDay[day];
+        if (!shift) return el("td", { class: "empty", "aria-label": "no shift" });
+        const names = result.assignments[shift.id] || [];
+        const missing = shift.needed - names.length;
+        return el("td", {}, ...names.map((n) => el("span", { class: "name" }, n)),
+          missing > 0 ? el("span", { class: "missing" }, `+${missing} needed`) : null);
+      });
+      return el("tr", {}, label, ...cells);
+    });
+    $("grid").replaceChildren(el("thead", {}, head), el("tbody", {}, ...body));
+  }
+
+  function renderPeople(result) {
+    const head = el("tr", {}, el("th", {}, "Name"), el("th", {}, "Shifts"), el("th", {}, "Hours"), el("th", {}, "Preferred shifts given"));
+    const rows = result.people.map((p) => el("tr", {}, el("td", {}, p.name), el("td", {}, p.shifts), el("td", {}, p.hours), el("td", {}, p.preferred_met)));
+    $("people").replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows));
+  }
+
+  function renderGaps(result) {
+    $("gaps").replaceChildren(...result.gaps.map((g) =>
+      el("li", {}, el("strong", {}, `${g.day} ${g.start}–${g.end}`), `: ${g.missing} missing. ${g.reason[0].toUpperCase()}${g.reason.slice(1)}.`)));
+    $("gaps-box").hidden = result.gaps.length === 0;
+  }
+
+  function renderStatus(result, done) {
+    const s = result.summary;
+    const filled = `${s.slots_filled} of ${s.slots_needed} slots filled`;
+    const secs = (result.elapsed_ms / 1000).toFixed(2);
+    let text;
+    if (!done) text = `Improving… ${filled}`;
+    else if (result.status === "optimal") text = `Best possible schedule · ${filled} · found in ${secs} s`;
+    else text = `Best schedule found in ${secs} s · ${filled}`;
+    $("status").textContent = text;
+  }
+
+  function render(result, done) {
+    $("result").hidden = false;
+    renderStatus(result, done);
+    renderGrid(current.problem, result);
+    renderPeople(result);
+    renderGaps(result);
+  }
+
+  async function solve(problem) {
+    current = { problem, final: null };
+    showErrors([]);
+    $("copy").disabled = $("csv").disabled = true;
+    $("status").textContent = "Working…";
+    const res = await fetch(`/api/solve/${TEMPLATE}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(problem),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({ errors: ["Something went wrong. Please try again."] }));
+      $("status").textContent = "";
+      showErrors(data.errors || ["Something went wrong. Please try again."]);
+      return;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let cut;
+      while ((cut = buffer.indexOf("\n\n")) >= 0) {
+        const chunk = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 2);
+        const kind = (chunk.match(/^event: (.*)$/m) || [])[1];
+        const data = JSON.parse((chunk.match(/^data: (.*)$/m) || [])[1] || "{}");
+        if (kind === "solution") render(data, false);
+        if (kind === "done") { current.final = data; render(data, true); $("copy").disabled = $("csv").disabled = false; }
+        if (kind === "error") { $("status").textContent = ""; showErrors(data.errors); }
+      }
+    }
+  }
+
+  $("try").addEventListener("click", async () => {
+    const button = $("try");
+    button.disabled = true;
+    try {
+      const example = await (await fetch(`/api/templates/${TEMPLATE}/example`)).json();
+      const quote = $("example-text");
+      quote.textContent = example.text;
+      quote.hidden = false;
+      await solve(example.problem);
+    } catch (e) {
+      showErrors(["Could not reach the planner. Please check your connection and try again."]);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(current.final.text); $("copied").textContent = "Copied."; }
+    catch { $("copied").textContent = "Copy failed; your browser blocked it."; }
+  });
+
+  $("csv").addEventListener("click", () => {
+    const q = (v) => `"${String(v).replaceAll('"', '""')}"`;
+    const lines = [["Day", "Start", "End", "Role", "Needed", "Assigned", "Missing"].map(q).join(",")];
+    for (const s of current.problem.shifts) {
+      const names = current.final.assignments[s.id] || [];
+      lines.push([s.day, s.start, s.end, s.role || "", s.needed, names.join("; "), Math.max(0, s.needed - names.length)].map(q).join(","));
+    }
+    const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/csv" }));
+    const a = el("a", { href: url, download: "schedule.csv" });
+    document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+
+  fetch("/api/changelog").then((r) => r.json()).then((entries) => {
+    $("changelog").replaceChildren(...entries.slice(0, 5).map((e) =>
+      el("li", {}, el("strong", {}, `${e.version}`), ` (${e.date}): ${e.items.join(" ")}`)));
+  }).catch(() => {});
+  </script>
 </body>
 </html>

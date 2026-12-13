@@ -14,6 +14,7 @@ Objective, in priority order (weights keep each level far above the next):
 from __future__ import annotations
 
 import os
+import threading
 import time
 from typing import Callable
 
@@ -100,13 +101,17 @@ def _build_result(problem: Problem, assigned: dict[str, list[str]], *, status: s
 
 class _Collector(cp_model.CpSolverSolutionCallback):
     def __init__(self, extract: Callable[[Callable[[cp_model.IntVar], int]], dict[str, list[str]]],
-                 problem: Problem, started: float, on_solution: OnSolution | None):
+                 problem: Problem, started: float, on_solution: OnSolution | None, stop: threading.Event | None):
         super().__init__()
         self._extract, self._problem, self._started, self._on_solution = extract, problem, started, on_solution
+        self._stop = stop
         self.count = 0
 
     def on_solution_callback(self) -> None:
         self.count += 1
+        if self._stop is not None and self._stop.is_set():  # visitor left: keep the best so far and finish
+            self.stop_search()
+            return
         if self._on_solution is None:
             return
         assigned = self._extract(self.value)
@@ -116,7 +121,7 @@ class _Collector(cp_model.CpSolverSolutionCallback):
 
 
 def solve(problem: Problem, *, time_limit_s: float = 10.0, on_solution: OnSolution | None = None,
-          workers: int | None = None) -> Result:
+          workers: int | None = None, stop: threading.Event | None = None) -> Result:
     started = time.perf_counter()
     m = cp_model.CpModel()
     rest = int(round(problem.rules.min_rest_hours * 60))
@@ -185,7 +190,7 @@ def solve(problem: Problem, *, time_limit_s: float = 10.0, on_solution: OnSoluti
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit_s
     solver.parameters.num_workers = workers or int(os.getenv("SOLVER_WORKERS", "2"))
-    collector = _Collector(extract, problem, started, on_solution)
+    collector = _Collector(extract, problem, started, on_solution, stop)
     status = solver.solve(m, collector)
 
     if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):

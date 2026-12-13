@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2 (2026-12-13)
+- Try the café example: the page shows a full weekly schedule, improving live as the planner works.
+- Unfilled shifts are listed with the reason (for example, everyone available has hit their limits).
+- Per-person shifts and hours, copy as text, and CSV download.
+- A "What's new" box on the page.
+
 ## v0.1.2 (2026-12-13)
 - Outside-user counter added (Merry Shipmas `u.js`, in the page head).
 

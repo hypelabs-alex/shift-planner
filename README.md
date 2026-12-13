@@ -4,6 +4,8 @@ Describe your team and shifts in plain words, get a fair weekly schedule in seco
 
 Built for the Merry Shipmas hackathon (December 2026).
 
+**Live:** https://shift-planner-e95m.onrender.com
+
 ## Run locally
 
 ```bash

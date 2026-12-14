@@ -45,3 +45,18 @@ def test_page_never_injects_html():
     page = client.get("/").text
     for risky in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
         assert risky not in page, risky
+
+
+def test_keep_awake_only_on_render_and_until_its_date(monkeypatch):
+    from app import main
+
+    monkeypatch.delenv("RENDER_EXTERNAL_URL", raising=False)
+    assert main.keep_awake_url() is None  # local runs and tests never ping
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://example.onrender.com/")
+    monkeypatch.setattr(main, "KEEP_AWAKE_UNTIL", main.date(2999, 1, 1))
+    assert main.keep_awake_url() == "https://example.onrender.com/healthz"
+    monkeypatch.setenv("KEEP_AWAKE", "0")
+    assert main.keep_awake_url() is None
+    monkeypatch.delenv("KEEP_AWAKE")
+    monkeypatch.setattr(main, "KEEP_AWAKE_UNTIL", main.date(2000, 1, 1))
+    assert main.keep_awake_url() is None  # switches itself off after the date

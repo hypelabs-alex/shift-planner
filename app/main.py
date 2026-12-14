@@ -8,6 +8,10 @@ GET  /api/templates/{id}/example    a ready-made example (plain-words text + pro
 POST /api/solve/{id}                solve a problem; streams Server-Sent Events:
                                     "solution" (each better schedule, throttled), then "done" (or "error")
 GET  /api/changelog                 versions for the page's "What's new" box
+
+Keep-awake: on Render (RENDER_EXTERNAL_URL is set) the app requests its own /healthz through its public address
+every 10 minutes, so the free plan does not put it to sleep (it sleeps after 15 idle minutes, and the first visitor
+then waits about a minute). It stops by itself after KEEP_AWAKE_UNTIL (a date); KEEP_AWAKE=0 turns it off.
 """
 
 from __future__ import annotations
@@ -18,6 +22,9 @@ import os
 import re
 import threading
 import time
+import urllib.request
+from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -32,8 +39,37 @@ STATIC_DIR = Path(__file__).parent / "static"
 SOLVE_TIME_LIMIT_S = float(os.getenv("SOLVE_TIME_LIMIT_SECONDS", "10"))
 UPDATE_EVERY_S = 0.15  # at most ~7 streamed updates a second, plus any update that fills more slots
 MAX_PARALLEL_SOLVES = int(os.getenv("MAX_PARALLEL_SOLVES", "2"))
+KEEP_AWAKE_EVERY_S = 600
+KEEP_AWAKE_UNTIL = date.fromisoformat(os.getenv("KEEP_AWAKE_UNTIL", "2026-12-21"))
 
-app = FastAPI(title="Shift planner", docs_url=None, redoc_url=None, openapi_url=None)
+
+def keep_awake_url() -> str | None:
+    """The address to ping, or None when keep-awake should not run (not on Render, switched off, or past its date)."""
+    base = os.getenv("RENDER_EXTERNAL_URL", "").strip()
+    if not base or os.getenv("KEEP_AWAKE", "1") == "0" or date.today() > KEEP_AWAKE_UNTIL:
+        return None
+    return base.rstrip("/") + "/healthz"
+
+
+def _keep_awake_loop(url: str, stop: threading.Event) -> None:
+    while not stop.wait(KEEP_AWAKE_EVERY_S) and date.today() <= KEEP_AWAKE_UNTIL:
+        try:
+            urllib.request.urlopen(url, timeout=30).read()
+        except Exception:
+            pass  # a missed ping only means the next visitor might wait; never crash the app
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    stop = threading.Event()
+    url = keep_awake_url()
+    if url:
+        threading.Thread(target=_keep_awake_loop, args=(url, stop), daemon=True).start()
+    yield
+    stop.set()
+
+
+app = FastAPI(title="Shift planner", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 # Fonts are served from our own server so visitors' browsers never contact a font service.
 app.mount("/fonts", StaticFiles(directory=STATIC_DIR / "fonts"), name="fonts")
 _solve_slots = asyncio.Semaphore(MAX_PARALLEL_SOLVES)

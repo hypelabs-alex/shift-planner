@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.3.1 (2026-12-14)
+- No more slow first load: the site stays awake during the hackathon week instead of sleeping after 15 quiet minutes.
+
 ## v0.3 (2026-12-13)
 - Make it yours: the plan panel shows the people, shifts and rules the planner uses. Add or edit anyone or any shift with a click; the week re-plans itself after every change.
 - The solved example appears straight away; start empty or go back to the example any time.
